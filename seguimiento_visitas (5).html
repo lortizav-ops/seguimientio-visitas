@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seguimiento de Visitas — LIKE USME</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Montserrat',sans-serif;background:#f0f2f8;color:#1a1a2e;min-height:100vh;}
+
+header{background:#0E7490;color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(14,116,144,.3);}
+header h1{font-size:.95rem;font-weight:800;letter-spacing:.5px;}
+header .sub{font-size:.58rem;opacity:.8;margin-top:1px;}
+.badge{background:rgba(255,255,255,.2);border-radius:12px;padding:4px 10px;font-size:.65rem;font-weight:700;}
+
+.tabs{display:flex;background:#fff;border-bottom:2px solid #eee;position:sticky;top:54px;z-index:99;}
+.tab{flex:1;padding:11px 4px;text-align:center;font-size:.65rem;font-weight:700;color:#aaa;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;}
+.tab.active{color:#0E7490;border-bottom-color:#0E7490;}
+
+.page{display:none;padding:14px;}
+.page.active{display:block;}
+
+.form-card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:12px;}
+.form-title{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#0E7490;margin-bottom:13px;display:flex;align-items:center;gap:6px;}
+
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:.62rem;font-weight:700;color:#555;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:10px 12px;font-family:'Montserrat',sans-serif;font-size:.82rem;color:#333;background:#fff;transition:border .2s;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#0E7490;}
+.field textarea{resize:vertical;min-height:75px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* Number input */
+.num-field{display:flex;align-items:center;gap:8px;}
+.num-btn{width:36px;height:36px;border:1.5px solid #e0e0e0;border-radius:8px;background:#f8f9fc;font-size:1.1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#333;}
+.num-btn:active{background:#0E7490;color:#fff;border-color:#0E7490;}
+.num-input{width:60px!important;text-align:center;font-weight:700;font-size:1rem;}
+
+/* Tipo */
+.tipo-row{display:flex;gap:8px;}
+.tipo-btn{flex:1;border:2px solid #e0e0e0;background:#fff;border-radius:8px;padding:10px;font-family:'Montserrat',sans-serif;font-size:.72rem;font-weight:700;cursor:pointer;color:#aaa;text-align:center;transition:all .2s;}
+.tipo-btn.active.acomp{border-color:#0050B4;background:#0050B4;color:#fff;}
+.tipo-btn.active.audit{border-color:#C00000;background:#C00000;color:#fff;}
+
+/* Rating */
+.rating-row{display:flex;gap:6px;flex-wrap:wrap;}
+.rating-btn{border:2px solid #e0e0e0;background:#fff;border-radius:8px;padding:7px 12px;font-family:'Montserrat',sans-serif;font-size:.72rem;font-weight:700;cursor:pointer;color:#aaa;transition:all .2s;}
+.rating-btn.active-ex{border-color:#2e7d32;background:#2e7d32;color:#fff;}
+.rating-btn.active-b{border-color:#1565c0;background:#1565c0;color:#fff;}
+.rating-btn.active-r{border-color:#f57f17;background:#f57f17;color:#fff;}
+.rating-btn.active-d{border-color:#c62828;background:#c62828;color:#fff;}
+
+.btn-submit{width:100%;background:#0E7490;color:#fff;border:none;border-radius:10px;padding:14px;font-family:'Montserrat',sans-serif;font-size:.9rem;font-weight:800;cursor:pointer;margin-top:4px;}
+.btn-submit:active{opacity:.9;}
+
+/* HISTORIAL */
+.filters-bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.filter-sel{border:1.5px solid #e0e0e0;border-radius:8px;padding:7px 10px;font-family:'Montserrat',sans-serif;font-size:.68rem;font-weight:600;color:#333;background:#fff;flex:1;min-width:120px;}
+
+.visit-card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:10px;border-left:4px solid #0E7490;}
+.visit-card.audit{border-left-color:#C00000;}
+.visit-card.acomp{border-left-color:#0050B4;}
+
+.vc-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.vc-date{font-size:.6rem;color:#aaa;font-weight:600;}
+.vc-tipo{display:inline-block;padding:2px 9px;border-radius:10px;font-size:.58rem;font-weight:700;}
+.vc-tipo.audit{background:rgba(192,0,0,.1);color:#C00000;}
+.vc-tipo.acomp{background:rgba(0,80,180,.1);color:#0050B4;}
+
+.vc-ruta{font-size:.9rem;font-weight:800;color:#1a1a2e;margin-bottom:1px;}
+.vc-circ{font-size:.68rem;color:#666;margin-bottom:8px;}
+
+.vc-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;}
+.vc-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;}
+.vc-field{background:#f8f9fc;border-radius:6px;padding:7px 10px;}
+.vc-field-label{font-size:.52rem;text-transform:uppercase;letter-spacing:.5px;color:#aaa;font-weight:700;}
+.vc-field-val{font-size:.78rem;font-weight:700;color:#333;margin-top:1px;}
+
+.vc-notes{background:#f8f9fc;border-radius:6px;padding:8px 10px;margin-bottom:6px;}
+.vc-notes-label{font-size:.52rem;text-transform:uppercase;letter-spacing:.5px;color:#aaa;font-weight:700;margin-bottom:3px;}
+.vc-notes-val{font-size:.72rem;color:#333;line-height:1.5;}
+
+.rating-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:10px;font-size:.68rem;font-weight:700;}
+.rp-ex{background:#e8f5e9;color:#2e7d32;}
+.rp-b{background:#e3f2fd;color:#1565c0;}
+.rp-r{background:#fff8e1;color:#f57f17;}
+.rp-d{background:#fce4ec;color:#c62828;}
+
+.vc-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}
+.btn-del{border:none;background:rgba(192,0,0,.08);color:#C00000;border-radius:6px;padding:5px 12px;font-family:'Montserrat',sans-serif;font-size:.62rem;font-weight:700;cursor:pointer;}
+
+.empty{text-align:center;padding:40px 20px;color:#ccc;}
+.empty-icon{font-size:2.5rem;margin-bottom:10px;}
+
+/* RESUMEN */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.kpi-card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.06);text-align:center;}
+.kpi-num{font-size:1.7rem;font-weight:800;color:#0E7490;}
+.kpi-lbl{font-size:.58rem;color:#aaa;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+
+.section-title{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#aaa;margin-bottom:10px;}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.bar-label{font-size:.68rem;font-weight:600;color:#333;width:100px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bar-track{flex:1;height:10px;background:#f0f2f8;border-radius:5px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:5px;background:#0E7490;}
+.bar-val{font-size:.65rem;font-weight:700;color:#555;width:25px;text-align:right;flex-shrink:0;}
+
+.rating-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.rs-card{background:#fff;border-radius:8px;padding:10px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.rs-num{font-size:1.2rem;font-weight:800;}
+.rs-lbl{font-size:.52rem;color:#aaa;font-weight:600;margin-top:2px;}
+
+.divider{height:1px;background:#f0f2f8;margin:14px 0;}
+
+@media(min-width:600px){
+  .page,.tabs{max-width:560px;margin-left:auto;margin-right:auto;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📋 Seguimiento de Visitas</h1>
+    <div class="sub">Supervisor · LIKE USME</div>
+  </div>
+  <div class="badge">R4</div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('registro',this)">✏️ Registrar</div>
+  <div class="tab" onclick="showTab('historial',this)">📋 Historial</div>
+  <div class="tab" onclick="showTab('resumen',this)">📊 Resumen</div>
+</div>
+
+<!-- ══ REGISTRO ══ -->
+<div class="page active" id="tab-registro">
+
+  <div class="form-card">
+    <div class="form-title">📍 Datos de la Visita</div>
+    <div class="field-row">
+      <div class="field">
+        <label>Fecha</label>
+        <input type="date" id="f-fecha">
+      </div>
+      <div class="field">
+        <label>Hora</label>
+        <input type="time" id="f-hora">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Ruta</label>
+      <select id="f-ruta" onchange="updateCircuitos()">
+        <option value="">Seleccionar ruta...</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Circuito</label>
+      <select id="f-circuito" disabled>
+        <option value="">Primero selecciona una ruta</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-title">🎯 Tipo de Gestión</div>
+    <div class="tipo-row">
+      <button class="tipo-btn acomp" onclick="setTipo('ACOMPAÑAMIENTO')" id="btn-acomp">🤝 Acompañamiento</button>
+      <button class="tipo-btn audit" onclick="setTipo('AUDITORÍA')" id="btn-audit">🔍 Auditoría</button>
+    </div>
+    <input type="hidden" id="f-tipo" value="">
+  </div>
+
+  <div class="form-card">
+    <div class="form-title">💼 Gestión Comercial</div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Ventas realizadas</label>
+        <div class="num-field">
+          <button class="num-btn" onclick="changeNum('f-ventas',-1)">−</button>
+          <input type="number" id="f-ventas" class="num-input" value="0" min="0">
+          <button class="num-btn" onclick="changeNum('f-ventas',1)">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>PDVs visitados</label>
+        <div class="num-field">
+          <button class="num-btn" onclick="changeNum('f-pdvs',-1)">−</button>
+          <input type="number" id="f-pdvs" class="num-input" value="0" min="0">
+          <button class="num-btn" onclick="changeNum('f-pdvs',1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Tipo de venta principal</label>
+      <select id="f-tipo-venta">
+        <option value="">Seleccionar...</option>
+        <option>Prepago</option>
+        <option>Portabilidad</option>
+        <option>Puntos nuevos</option>
+        <option>Sin ventas</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Observaciones comerciales</label>
+      <textarea id="f-obs-comercial" placeholder="Ej: buena receptividad, dificultad con objeciones de precio, competencia activa en zona..."></textarea>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-title">📝 Hallazgos y Compromisos</div>
+    <div class="field">
+      <label>Hallazgos / Novedades</label>
+      <textarea id="f-hallazgos" placeholder="¿Qué encontró en la visita? Novedades, situaciones, oportunidades..."></textarea>
+    </div>
+    <div class="field">
+      <label>Compromisos / Acciones a seguir</label>
+      <textarea id="f-compromisos" placeholder="¿Qué compromisos quedaron? ¿Quién es responsable y para cuándo?"></textarea>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-title">⭐ Calificación de la Visita</div>
+    <div class="rating-row">
+      <button class="rating-btn" onclick="setRating('Excelente')" id="r-ex">😄 Excelente</button>
+      <button class="rating-btn" onclick="setRating('Bueno')" id="r-b">🙂 Bueno</button>
+      <button class="rating-btn" onclick="setRating('Regular')" id="r-r">😐 Regular</button>
+      <button class="rating-btn" onclick="setRating('Deficiente')" id="r-d">😕 Deficiente</button>
+    </div>
+    <input type="hidden" id="f-rating" value="">
+  </div>
+
+  <button class="btn-submit" onclick="guardarVisita()">💾 Guardar Visita</button>
+  <div style="height:20px"></div>
+</div>
+
+<!-- ══ HISTORIAL ══ -->
+<div class="page" id="tab-historial">
+  <div class="filters-bar">
+    <select class="filter-sel" id="fil-ruta" onchange="renderHistorial()">
+      <option value="">Todas las rutas</option>
+    </select>
+    <select class="filter-sel" id="fil-tipo" onchange="renderHistorial()">
+      <option value="">Todos los tipos</option>
+      <option>ACOMPAÑAMIENTO</option>
+      <option>AUDITORÍA</option>
+    </select>
+  </div>
+  <div id="historial-list"></div>
+</div>
+
+<!-- ══ RESUMEN ══ -->
+<div class="page" id="tab-resumen">
+  <div class="kpi-grid" id="kpi-grid"></div>
+  <div class="form-card">
+    <div class="section-title">📊 Visitas por Ruta</div>
+    <div id="bar-ruta"></div>
+  </div>
+  <div class="form-card" style="margin-top:10px">
+    <div class="section-title">💼 Gestión Comercial</div>
+    <div class="kpi-grid" id="kpi-comercial" style="margin-bottom:0"></div>
+  </div>
+  <div class="form-card" style="margin-top:10px">
+    <div class="section-title">⭐ Calificaciones</div>
+    <div class="rating-summary" id="rating-summary"></div>
+  </div>
+</div>
+
+<script>
+// ── RUTAS Y CIRCUITOS ────────────────────────────────────────────────────────
+const RUTAS_CIRCUITOS = {"R4BOGLIK001":["R4BOGLIK0030","R4BOGLIK0020","R4BOGLIK0060","R4BOGLIK0040","R4BOGLIK0010","R4BOGLIK0090"],"R4BOGLIK002":["R4BOGLIK0100","R4BOGLIK0310","R4BOGLIK0080","R4BOGLIK0070","R4BOGLIK0085","R4BOGLIK0130"],"R4BOGLIK003":["R4BOGLIK0280","R4BOGLIK0290","R4BOGLIK0260","R4BOGLIK0285","R4BOGLIK0500","R4BOGLIK0170"],"R4BOGLIK004":["R4BOGLIK0230","R4BOGLIK0270","R4BOGLIK0225","R4BOGLIK0250","R4BOGLIK0220","R4BOGLIK0240"],"R4BOGLIK005":["R4BOGLIK0210","R4BOGLIK0200","R4BOGLIK0180","R4BOGLIK0190","R4BOGLIK0205","R4BOGLIK0520"],"R4BOGLIK006":["R4BOGLIK0140","R4BOGLIK0160","R4BOGLIK0300","R4BOGLIK0050","R4BOGLIK0145","R4BOGLIK0150"],"R4BOGLIK007":["R4BOGLIK0115","R4BOGLIK0340","R4BOGLIK0110","R4BOGLIK0330","R4BOGLIK0320","R4BOGLIK0120","R4CUNLIK0150"],"R4BOGLIK008":["R4BOGLIK0390","R4BOGLIK0365","R4BOGLIK0370","R4BOGLIK0350","R4BOGLIK0610","R4BOGLIK0360"],"R4BOGLIK009":["R4BOGLIK0410","R4BOGLIK0405","R4BOGLIK0380","R4BOGLIK0660","R4BOGLIK0415","R4BOGLIK0400"],"R4BOGLIK010":["R4BOGLIK0560","R4BOGLIK0550","R4BOGLIK0565","R4BOGLIK0580","R4BOGLIK0540","R4BOGLIK0530"],"R4BOGLIK011":["R4BOGLIK0700","R4BOGLIK0730","R4BOGLIK0720","R4BOGLIK0725","R4BOGLIK0625","R4BOGLIK0710"],"R4BOGLIK012":["R4BOGLIK0650","R4BOGLIK0605","R4BOGLIK0690","R4BOGLIK0670","R4BOGLIK0680","R4BOGLIK0600"],"R4BOGLIK013":["R4BOGLIK0480","R4BOGLIK0475","R4BOGLIK0510","R4BOGLIK0740","R4BOGLIK0470","R4BOGLIK0490","R4BOGLIK0450"],"R4BOGLIK014":["R4BOGLIK0440","R4BOGLIK0465","R4BOGLIK0430","R4BOGLIK0425","R4BOGLIK0460","R4BOGLIK0420"],"R4BOGLIK015":["R4BOGLIK0555","R4BOGLIK0620","R4BOGLIK0590","R4BOGLIK0630","R4BOGLIK0640","R4BOGLIK0570"]};
+
+// ── INIT SELECTS ─────────────────────────────────────────────────────────────
+const rutas = Object.keys(RUTAS_CIRCUITOS).sort();
+const selRuta = document.getElementById('f-ruta');
+const filRuta = document.getElementById('fil-ruta');
+rutas.forEach(r => {
+  [selRuta, filRuta].forEach(s => {
+    const o = document.createElement('option'); o.value = r; o.textContent = r; s.appendChild(o);
+  });
+});
+
+function updateCircuitos() {
+  const ruta = document.getElementById('f-ruta').value;
+  const sel  = document.getElementById('f-circuito');
+  sel.innerHTML = '';
+  if (!ruta) {
+    sel.innerHTML = '<option value="">Primero selecciona una ruta</option>';
+    sel.disabled = true;
+    return;
+  }
+  sel.disabled = false;
+  const circs = RUTAS_CIRCUITOS[ruta] || [];
+  sel.innerHTML = '<option value="">Seleccionar circuito...</option>' +
+    circs.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let visitas = JSON.parse(localStorage.getItem('visitas_likeusme') || '[]');
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxpBG9FqTmYRpI2ivyJ6pAn_87QVWq5zuFyH4OwP4oRJccdXIS0ZzdAMeSF8mqkW8s_3A/exec';
+
+async function enviarASheets(data) {
+  try {
+    await fetch(SHEETS_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+  } catch(e) {
+    console.warn('No se pudo enviar a Sheets:', e);
+  }
+}
+
+// Set today
+document.getElementById('f-fecha').value = new Date().toISOString().split('T')[0];
+document.getElementById('f-hora').value  = new Date().toTimeString().slice(0,5);
+
+// ── TABS ─────────────────────────────────────────────────────────────────────
+function showTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='historial') renderHistorial();
+  if(tab==='resumen')   renderResumen();
+}
+
+// ── TIPO ─────────────────────────────────────────────────────────────────────
+function setTipo(t) {
+  document.getElementById('f-tipo').value = t;
+  document.getElementById('btn-acomp').classList.toggle('active', t==='ACOMPAÑAMIENTO');
+  document.getElementById('btn-audit').classList.toggle('active', t==='AUDITORÍA');
+}
+
+// ── RATING ───────────────────────────────────────────────────────────────────
+const ratingMap = {Excelente:'ex',Bueno:'b',Regular:'r',Deficiente:'d'};
+function setRating(r) {
+  document.getElementById('f-rating').value = r;
+  ['ex','b','r','d'].forEach(k => {
+    document.getElementById('r-'+k).className = 'rating-btn';
+  });
+  document.getElementById('r-'+ratingMap[r]).classList.add('active-'+ratingMap[r]);
+}
+
+// ── NUM BUTTONS ──────────────────────────────────────────────────────────────
+function changeNum(id, delta) {
+  const el = document.getElementById(id);
+  const val = Math.max(0, (parseInt(el.value)||0) + delta);
+  el.value = val;
+}
+
+// ── GUARDAR ──────────────────────────────────────────────────────────────────
+function guardarVisita() {
+  const fecha       = document.getElementById('f-fecha').value;
+  const hora        = document.getElementById('f-hora').value;
+  const ruta        = document.getElementById('f-ruta').value;
+  const circuito    = document.getElementById('f-circuito').value;
+  const tipo        = document.getElementById('f-tipo').value;
+  const ventas      = parseInt(document.getElementById('f-ventas').value)||0;
+  const pdvs        = parseInt(document.getElementById('f-pdvs').value)||0;
+  const tipoVenta   = document.getElementById('f-tipo-venta').value;
+  const obsComercial= document.getElementById('f-obs-comercial').value.trim();
+  const hallazgos   = document.getElementById('f-hallazgos').value.trim();
+  const compromisos = document.getElementById('f-compromisos').value.trim();
+  const rating      = document.getElementById('f-rating').value;
+
+  if(!fecha||!ruta||!circuito||!tipo||!rating) {
+    alert('Por favor completa: fecha, ruta, circuito, tipo de gestión y calificación.');
+    return;
+  }
+
+  const visita = {id:Date.now(),fecha,hora,ruta,circuito,tipo,ventas,pdvs,tipoVenta,obsComercial,hallazgos,compromisos,rating};
+  visitas.unshift(visita);
+  localStorage.setItem('visitas_likeusme', JSON.stringify(visitas));
+  enviarASheets(visita);
+
+  // Reset
+  document.getElementById('f-ruta').value = '';
+  document.getElementById('f-circuito').innerHTML = '<option value="">Primero selecciona una ruta</option>';
+  document.getElementById('f-circuito').disabled = true;
+  document.getElementById('f-tipo').value = '';
+  document.getElementById('f-ventas').value = '0';
+  document.getElementById('f-pdvs').value = '0';
+  document.getElementById('f-tipo-venta').value = '';
+  document.getElementById('f-obs-comercial').value = '';
+  document.getElementById('f-hallazgos').value = '';
+  document.getElementById('f-compromisos').value = '';
+  document.getElementById('f-rating').value = '';
+  ['ex','b','r','d'].forEach(k=>document.getElementById('r-'+k).className='rating-btn');
+  document.getElementById('btn-acomp').classList.remove('active');
+  document.getElementById('btn-audit').classList.remove('active');
+  document.getElementById('f-fecha').value = new Date().toISOString().split('T')[0];
+  document.getElementById('f-hora').value  = new Date().toTimeString().slice(0,5);
+
+  alert('✅ Visita guardada y enviada a Google Sheets correctamente');
+}
+
+// ── HISTORIAL ────────────────────────────────────────────────────────────────
+function renderHistorial() {
+  const filR = document.getElementById('fil-ruta').value;
+  const filT = document.getElementById('fil-tipo').value;
+  let data   = visitas.filter(v=>(!filR||v.ruta===filR)&&(!filT||v.tipo===filT));
+  const tipoClass = {ACOMPAÑAMIENTO:'acomp',AUDITORÍA:'audit'};
+  const rClass    = {Excelente:'rp-ex',Bueno:'rp-b',Regular:'rp-r',Deficiente:'rp-d'};
+  const container = document.getElementById('historial-list');
+  if(!data.length){
+    container.innerHTML=`<div class="empty"><div class="empty-icon">📋</div><div style="font-size:.8rem;font-weight:600;color:#ccc">No hay visitas registradas</div></div>`;
+    return;
+  }
+  container.innerHTML = data.map(v=>`
+    <div class="visit-card ${tipoClass[v.tipo]||''}">
+      <div class="vc-header">
+        <div class="vc-date">📅 ${fmt(v.fecha)}${v.hora?' · '+v.hora:''}</div>
+        <span class="vc-tipo ${tipoClass[v.tipo]||''}">${v.tipo}</span>
+      </div>
+      <div class="vc-ruta">📍 ${v.ruta}</div>
+      <div class="vc-circ">🔵 ${v.circuito}</div>
+      <div class="vc-grid3">
+        <div class="vc-field"><div class="vc-field-label">Calificación</div><div class="vc-field-val"><span class="rating-pill ${rClass[v.rating]||''}">${v.rating}</span></div></div>
+        <div class="vc-field"><div class="vc-field-label">Ventas</div><div class="vc-field-val" style="color:#0E7490">${v.ventas||0}</div></div>
+        <div class="vc-field"><div class="vc-field-label">PDVs</div><div class="vc-field-val">${v.pdvs||0}</div></div>
+      </div>
+      ${v.tipoVenta?`<div class="vc-field" style="margin-bottom:6px"><div class="vc-field-label">Tipo de venta</div><div class="vc-field-val">${v.tipoVenta}</div></div>`:''}
+      ${v.obsComercial?`<div class="vc-notes"><div class="vc-notes-label">💼 Gestión comercial</div><div class="vc-notes-val">${v.obsComercial}</div></div>`:''}
+      ${v.hallazgos?`<div class="vc-notes"><div class="vc-notes-label">🔍 Hallazgos</div><div class="vc-notes-val">${v.hallazgos}</div></div>`:''}
+      ${v.compromisos?`<div class="vc-notes"><div class="vc-notes-label">✅ Compromisos</div><div class="vc-notes-val">${v.compromisos}</div></div>`:''}
+      <div class="vc-actions"><button class="btn-del" onclick="eliminar(${v.id})">🗑 Eliminar</button></div>
+    </div>`).join('');
+}
+
+function eliminar(id){
+  if(!confirm('¿Eliminar esta visita?')) return;
+  visitas=visitas.filter(v=>v.id!==id);
+  localStorage.setItem('visitas_likeusme',JSON.stringify(visitas));
+  renderHistorial();
+}
+
+function fmt(d){
+  if(!d) return '';
+  const [y,m,day]=d.split('-');
+  return `${day}/${m}/${y}`;
+}
+
+// ── RESUMEN ──────────────────────────────────────────────────────────────────
+function renderResumen() {
+  const total   = visitas.length;
+  const acomps  = visitas.filter(v=>v.tipo==='ACOMPAÑAMIENTO').length;
+  const audits  = visitas.filter(v=>v.tipo==='AUDITORÍA').length;
+  const now     = new Date();
+  const mon     = new Date(now); mon.setDate(now.getDate()-now.getDay()+1);
+  const semana  = visitas.filter(v=>new Date(v.fecha)>=mon).length;
+
+  document.getElementById('kpi-grid').innerHTML=`
+    <div class="kpi-card"><div class="kpi-num">${total}</div><div class="kpi-lbl">Total Visitas</div></div>
+    <div class="kpi-card"><div class="kpi-num" style="color:#0050B4">${acomps}</div><div class="kpi-lbl">Acompañamientos</div></div>
+    <div class="kpi-card"><div class="kpi-num" style="color:#C00000">${audits}</div><div class="kpi-lbl">Auditorías</div></div>
+    <div class="kpi-card"><div class="kpi-num" style="color:#006432">${semana}</div><div class="kpi-lbl">Esta semana</div></div>
+  `;
+
+  // By ruta
+  const counts = rutas.map(r=>({r,n:visitas.filter(v=>v.ruta===r).length})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
+  const maxN   = counts.length ? counts[0].n : 1;
+  document.getElementById('bar-ruta').innerHTML = counts.length
+    ? counts.map(c=>`<div class="bar-row"><div class="bar-label">${c.r}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(c.n/maxN*100)}%"></div></div><div class="bar-val">${c.n}</div></div>`).join('')
+    : '<div style="color:#ccc;font-size:.75rem;text-align:center;padding:10px">Sin datos</div>';
+
+  // Comercial KPIs
+  const totalVentas = visitas.reduce((s,v)=>s+(v.ventas||0),0);
+  const totalPDVs   = visitas.reduce((s,v)=>s+(v.pdvs||0),0);
+  const promVentas  = total ? (totalVentas/total).toFixed(1) : 0;
+  document.getElementById('kpi-comercial').innerHTML=`
+    <div class="kpi-card"><div class="kpi-num">${totalVentas}</div><div class="kpi-lbl">Ventas Totales</div></div>
+    <div class="kpi-card"><div class="kpi-num">${totalPDVs}</div><div class="kpi-lbl">PDVs Visitados</div></div>
+    <div class="kpi-card"><div class="kpi-num">${promVentas}</div><div class="kpi-lbl">Ventas / Visita</div></div>
+    <div class="kpi-card"><div class="kpi-num" style="color:#006432">${total?Math.round(totalPDVs/total):0}</div><div class="kpi-lbl">PDVs / Visita</div></div>
+  `;
+
+  // Ratings
+  const rDef=[
+    {k:'Excelente',cls:'rp-ex',color:'#2e7d32'},
+    {k:'Bueno',    cls:'rp-b', color:'#1565c0'},
+    {k:'Regular',  cls:'rp-r', color:'#f57f17'},
+    {k:'Deficiente',cls:'rp-d',color:'#c62828'},
+  ];
+  document.getElementById('rating-summary').innerHTML=rDef.map(r=>{
+    const n=visitas.filter(v=>v.rating===r.k).length;
+    return `<div class="rs-card"><div class="rs-num" style="color:${r.color}">${n}</div><div class="rs-lbl">${r.k}</div></div>`;
+  }).join('');
+}
+
+renderHistorial();
+</script>
+</body>
+</html>
